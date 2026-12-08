@@ -17,7 +17,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { uploadFile, UploadError, validateFile } from "@/lib/media/client-upload";
+import {
+  resolveContentType,
+  uploadFile,
+  UploadError,
+  validateFile,
+} from "@/lib/media/client-upload";
 import { CAROUSEL_MAX, UPLOAD_ERROR_MESSAGES } from "@/lib/media/contracts";
 import { updatePost, updatePostMedia } from "@/lib/posts/actions";
 import type { PostDetail, PostMediaItem } from "@/lib/posts/contracts";
@@ -43,7 +48,8 @@ function toLocalInput(d: Date | string | null): string {
 
 type Pending = {
   id: string;
-  src: string;
+  /** Object URL for photos; null for videos (no poster until processed). */
+  src: string | null;
   progress: number;
   status: StripItem["status"];
   error?: string;
@@ -171,8 +177,8 @@ export function PostEditor({ post }: { post: PostDetail }) {
   const stripItems: StripItem[] = [
     ...media.map<StripItem>((m) => ({
       id: m.assetId,
-      src: (isVideo ? m.posterUrl : null) ?? m.thumbUrl ?? m.previewUrl,
-      crop: isVideo ? null : m.gridCrop,
+      src: (m.kind === "video" ? m.posterUrl : null) ?? m.thumbUrl ?? m.previewUrl,
+      crop: m.kind === "video" ? null : m.gridCrop,
       status: m.status === "failed" ? "error" : m.status === "ready" ? "ready" : "processing",
       error: m.status === "failed" ? UPLOAD_ERROR_MESSAGES.processing_failed : undefined,
       canRetry: false,
@@ -222,15 +228,17 @@ export function PostEditor({ post }: { post: PostDetail }) {
   async function addFiles(files: File[]) {
     const room = CAROUSEL_MAX - media.length - pendingUploads.length;
     if (files.length > room) toast.error(`No máximo ${CAROUSEL_MAX} mídias por post.`);
+    const kindOf = (f: File) => (resolveContentType(f).startsWith("video/") ? "video" : "image");
     const accepted = files.slice(0, Math.max(0, room)).filter((f) => {
-      const code = validateFile(f, "image");
+      const code = validateFile(f, kindOf(f));
       if (code) toast.error(`${f.name}: ${UPLOAD_ERROR_MESSAGES[code]}`);
       return !code;
     });
     await Promise.all(
       accepted.map(async (file) => {
         const id = crypto.randomUUID();
-        const src = URL.createObjectURL(file);
+        const kind = kindOf(file);
+        const src = kind === "image" ? URL.createObjectURL(file) : null;
         const upd = (p: Partial<Pending>) =>
           setPendingUploads((cur) => cur.map((x) => (x.id === id ? { ...x, ...p } : x)));
         setPendingUploads((cur) => [...cur, { id, src, progress: 0, status: "uploading" }]);
@@ -238,7 +246,7 @@ export function PostEditor({ post }: { post: PostDetail }) {
           const res = await uploadFile({
             profileId: post.profileId,
             file,
-            kind: "image",
+            kind,
             onProgress: (progress, phase) =>
               upd({ progress, status: phase === "uploading" ? "uploading" : "processing" }),
           });
@@ -256,7 +264,7 @@ export function PostEditor({ post }: { post: PostDetail }) {
             error: err instanceof Error ? err.message : "Falha no envio.",
           });
         } finally {
-          URL.revokeObjectURL(src);
+          if (src) URL.revokeObjectURL(src);
         }
       }),
     );
@@ -284,7 +292,7 @@ export function PostEditor({ post }: { post: PostDetail }) {
   }
 
   const first = media[0];
-  const previewSrc = first ? ((isVideo ? first.posterUrl : null) ?? first.thumbUrl) : null;
+  const previewSrc = first ? ((first.kind === "video" ? first.posterUrl : null) ?? first.thumbUrl) : null;
   const cellAspect = ratio === "3:4" ? "aspect-[3/4]" : "aspect-square";
 
   return (
@@ -322,26 +330,28 @@ export function PostEditor({ post }: { post: PostDetail }) {
           onReorder={reorder}
           onRemove={remove}
           onSelect={(id) => {
-            if (!isVideo && media.some((m) => m.assetId === id)) setCropAsset(id);
+            if (!isVideo && media.some((m) => m.assetId === id && m.kind === "image")) {
+              setCropAsset(id);
+            }
           }}
           onAdd={
             !isVideo && stripItems.length < CAROUSEL_MAX
               ? () => fileRef.current?.click()
               : undefined
           }
-          addLabel="Adicionar mais fotos"
+          addLabel="Adicionar mais fotos ou vídeos"
         />
         <p className="text-caption text-muted-foreground font-medium">
           {isVideo
             ? "Vídeo único. A capa é o frame escolhido no envio."
-            : "Toque numa foto para ajustar o enquadramento na grade."}
+            : `Toque numa foto para ajustar o enquadramento na grade. Até ${CAROUSEL_MAX} fotos ou vídeos.`}
         </p>
         <input
           ref={fileRef}
           type="file"
           hidden
           multiple
-          accept="image/*"
+          accept="image/*,video/mp4,video/quicktime"
           onChange={(e) => {
             if (e.target.files) void addFiles(Array.from(e.target.files));
             e.target.value = "";
@@ -438,7 +448,7 @@ export function PostEditor({ post }: { post: PostDetail }) {
                 <div key={i} className="relative">
                   <CroppedImage
                     src={previewSrc}
-                    crop={isVideo ? null : first?.gridCrop}
+                    crop={first?.kind === "video" ? null : first?.gridCrop}
                     ratio={ratio}
                     className={cellAspect}
                   />

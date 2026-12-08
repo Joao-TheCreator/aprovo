@@ -7,6 +7,7 @@ import { db } from "@/db/client";
 import { approvalDecisions, mediaAssets, postMedia, posts, publications } from "@/db/schema";
 import { requireWorkspaceForProfile } from "@/lib/auth/require";
 import { logActivity } from "@/lib/activity/log";
+import { CAROUSEL_MAX } from "@/lib/media/contracts";
 import type { ActionResult } from "@/lib/profiles/contracts";
 import { canEditPost, nextPostStatus } from "@/lib/publishing/state";
 import {
@@ -92,7 +93,7 @@ function revalidate(profileId: string, postId: string) {
 }
 
 function countOk(kind: PostKind, n: number): boolean {
-  return kind === "video" ? n === 1 : n >= 1 && n <= 10;
+  return kind === "video" ? n === 1 : n >= 1 && n <= CAROUSEL_MAX;
 }
 
 export async function createPost(input: CreatePostInput): Promise<CreatePostResult> {

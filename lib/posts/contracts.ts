@@ -3,7 +3,7 @@
  */
 import { z } from "zod";
 import type { ActionResult, GridCrop, GridRatio, PostStatus } from "@/lib/profiles/contracts";
-import type { AssetUrls } from "@/lib/media/contracts";
+import { CAROUSEL_MAX, type AssetUrls } from "@/lib/media/contracts";
 
 export type PostKind = "post" | "video";
 
@@ -17,8 +17,8 @@ export const gridCropSchema = z.object({
 export const createPostSchema = z.object({
   profileId: z.string().uuid(),
   kind: z.enum(["post", "video"]),
-  /** Ordered asset ids: 1 for video, 1..10 for post. All must be status "ready" or "processing". */
-  assetIds: z.array(z.string().uuid()).min(1).max(10),
+  /** Ordered asset ids: 1 for video, 1..CAROUSEL_MAX (photos and/or videos) for post. All must be status "ready" or "processing". */
+  assetIds: z.array(z.string().uuid()).min(1).max(CAROUSEL_MAX),
 });
 export type CreatePostInput = z.infer<typeof createPostSchema>;
 
@@ -49,7 +49,7 @@ export const updatePostMediaSchema = z.object({
   items: z
     .array(z.object({ assetId: z.string().uuid(), gridCrop: gridCropSchema.nullable().optional() }))
     .min(1)
-    .max(10),
+    .max(CAROUSEL_MAX),
 });
 export type UpdatePostMediaInput = z.infer<typeof updatePostMediaSchema>;
 
@@ -78,7 +78,7 @@ export type CreatePostResult = ActionResult<{ postId: string }>;
 
 export const POST_ERROR_MESSAGES: Record<string, string> = {
   asset_not_ready: "Aguarde o processamento das mídias para continuar.",
-  invalid_media_count: "Um post tem de 1 a 10 mídias; um vídeo tem exatamente 1.",
+  invalid_media_count: `Um post tem de 1 a ${CAROUSEL_MAX} mídias; um vídeo tem exatamente 1.`,
   not_found: "Publicação não encontrada.",
   forbidden: "Você não tem acesso a esta publicação.",
   published_locked: "Publicações já publicadas no Instagram não podem ser alteradas.",

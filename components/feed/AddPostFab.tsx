@@ -16,7 +16,7 @@ import { haptic } from "@/lib/ui/haptics";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: { kind: "post" | "video"; title: string; subtitle: string; icon: LucideIcon }[] = [
-  { kind: "post", title: "Post", subtitle: "Foto ou carrossel de até 10", icon: Grid3x3 },
+  { kind: "post", title: "Post", subtitle: "Foto, vídeo ou carrossel de até 20", icon: Grid3x3 },
   { kind: "video", title: "Vídeo", subtitle: "Um vídeo de até 90 s", icon: Clapperboard },
 ];
 

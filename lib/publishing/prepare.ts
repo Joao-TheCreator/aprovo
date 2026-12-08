@@ -25,9 +25,9 @@ export const IMAGE_MIN_WIDTH = 320;
 export const ASPECT_MIN = 4 / 5;
 export const ASPECT_MAX = 1.91;
 export const ASPECT_TOLERANCE = 0.01;
-/** Carousel size, 2 to 10 items. [confirmar] */
+/** Carousel size, 2 to 20 items (photos, videos or a mix), same as the Instagram app. [confirmar] */
 export const CAROUSEL_MIN_ITEMS = 2;
-export const CAROUSEL_MAX_ITEMS = 10;
+export const CAROUSEL_MAX_ITEMS = 20;
 /** Video up to 1 GB. [confirmar] */
 export const VIDEO_MAX_BYTES = 1024 * 1024 * 1024;
 /** Video duration 3 s to 15 min. [confirmar] */

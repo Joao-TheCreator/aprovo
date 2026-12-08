@@ -16,7 +16,8 @@ export const VIDEO_TYPES = ["video/mp4", "video/quicktime"] as const;
 export const IMAGE_MAX_BYTES = 30 * 1024 * 1024;
 export const VIDEO_MAX_BYTES = 300 * 1024 * 1024;
 export const VIDEO_MAX_MS = 90_000;
-export const CAROUSEL_MAX = 10;
+/** Instagram carousels take up to 20 items (photos, videos or a mix). */
+export const CAROUSEL_MAX = 20;
 
 export type AssetKind = "image" | "video";
 export type AssetStatus = "uploading" | "processing" | "ready" | "failed";

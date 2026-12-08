@@ -173,8 +173,8 @@ export class GraphPublisher implements InstagramPublisher {
   }
 
   createCarouselContainer(input: { children: string[]; caption?: string }) {
-    if (input.children.length < 2 || input.children.length > 10) {
-      throw new Error("A carousel needs between 2 and 10 children.");
+    if (input.children.length < 2 || input.children.length > 20) {
+      throw new Error("A carousel needs between 2 and 20 children.");
     }
     const params: Record<string, string> = {
       media_type: "CAROUSEL",

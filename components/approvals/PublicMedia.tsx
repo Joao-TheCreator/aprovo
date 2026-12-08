@@ -39,7 +39,16 @@ export function PublicMedia({ kind, media }: { kind: "post" | "video"; media: Po
               className="flex w-full shrink-0 snap-center items-center justify-center bg-neutral-100"
               aria-label={`Mídia ${i + 1} de ${media.length}`}
             >
-              {src ? (
+              {m.kind === "video" ? (
+                <video
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster={m.posterUrl ?? undefined}
+                  src={m.originalUrl ?? undefined}
+                  className="max-h-[75dvh] w-full bg-black"
+                />
+              ) : src ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={src}

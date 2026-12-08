@@ -9,7 +9,12 @@ import { PhoneFrame } from "@/components/app/PhoneFrame";
 import { MediaStrip, type StripItem } from "@/components/media/MediaStrip";
 import { PosterPicker } from "@/components/media/PosterPicker";
 import { Button } from "@/components/ui/button";
-import { uploadFile, UploadError, validateFile } from "@/lib/media/client-upload";
+import {
+  resolveContentType,
+  uploadFile,
+  UploadError,
+  validateFile,
+} from "@/lib/media/client-upload";
 import { CAROUSEL_MAX, UPLOAD_ERROR_MESSAGES } from "@/lib/media/contracts";
 import { createPost } from "@/lib/posts/actions";
 import type { PostKind } from "@/lib/posts/contracts";
@@ -98,7 +103,9 @@ export function NewPostFlow({ profileId, kind }: { profileId: string; kind: Post
     }
     const fresh: Item[] = [];
     for (const file of files.slice(0, room)) {
-      const code = validateFile(file, isVideo ? "video" : "image");
+      // Carousels take photos and videos mixed; the file's own type decides how it is handled.
+      const fileIsVideo = isVideo || resolveContentType(file).startsWith("video/");
+      const code = validateFile(file, fileIsVideo ? "video" : "image");
       if (code) {
         toast.error(`${file.name}: ${UPLOAD_ERROR_MESSAGES[code]}`);
         continue;
@@ -109,7 +116,7 @@ export function NewPostFlow({ profileId, kind }: { profileId: string; kind: Post
         id: crypto.randomUUID(),
         file,
         previewUrl,
-        isVideo,
+        isVideo: fileIsVideo,
         status: "uploading",
         progress: 0,
         retryable: true,
@@ -204,7 +211,7 @@ export function NewPostFlow({ profileId, kind }: { profileId: string; kind: Post
         type="file"
         hidden
         multiple={!isVideo}
-        accept={isVideo ? "video/mp4,video/quicktime" : "image/*"}
+        accept={isVideo ? "video/mp4,video/quicktime" : "image/*,video/mp4,video/quicktime"}
         onChange={(e) => {
           if (e.target.files) addFiles(e.target.files);
           e.target.value = "";
@@ -242,7 +249,7 @@ export function NewPostFlow({ profileId, kind }: { profileId: string; kind: Post
           <p className="text-caption text-muted-foreground font-medium">
             {isVideo
               ? "MP4 ou MOV, até 300 MB e 90 s."
-              : `JPG, PNG, WebP ou HEIC, até 30 MB. Até ${CAROUSEL_MAX} fotos.`}
+              : `Fotos (JPG, PNG, WebP, HEIC até 30 MB) e vídeos (MP4 ou MOV até 300 MB e 90 s). Até ${CAROUSEL_MAX} mídias.`}
           </p>
         </div>
       ) : (
