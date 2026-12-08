@@ -1,4 +1,4 @@
-import { CheckCircle2, LayoutGrid, Users, type LucideIcon } from "lucide-react";
+import { CheckCircle2, LayoutGrid, Sparkles, Users, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   label: string;
@@ -34,5 +34,11 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/aprovacoes",
     icon: CheckCircle2,
     match: (p) => p.startsWith("/aprovacoes"),
+  },
+  {
+    label: "Conectar IA",
+    href: "/conectar-ia",
+    icon: Sparkles,
+    match: (p) => p.startsWith("/conectar-ia"),
   },
 ];

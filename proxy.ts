@@ -11,6 +11,7 @@ const PUBLIC = [
   /^\/verificar(\/|$)/,
   /^\/a\//,
   /^\/api\/approval\//, // public decision endpoint (token-authenticated)
+  /^\/api\/mcp(\/|$)/, // MCP connector; the handler checks the personal access token
   /^\/api\/instagram\/refresh$/, // Vercel cron; the handler checks CRON_SECRET itself
   /^\/api\/publishing\/run$/, // scheduler trigger; the handler checks CRON_SECRET itself
   /^\/api\/instagram\/deauthorize$/, // Meta deauthorize callback; the handler verifies signed_request

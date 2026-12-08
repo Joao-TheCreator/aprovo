@@ -1,7 +1,7 @@
 // Server-only module: never import from client components.
 /**
  * Authorization entry points. App code MAY NOT scope queries by any other means:
- * - requireUser(): session or redirect to /entrar
+ * - requireUser(): token actor (lib/auth/actor.ts), else session, else redirect to /entrar
  * - getCurrentWorkspace(userId): the user's oldest live workspace (deterministic, see lib/workspace/current.ts)
  * - requireWorkspaceMember(workspaceId, { roles? }): membership (and role) check
  * - requireWorkspaceForProfile(profileId): profile -> workspace -> membership check
@@ -13,9 +13,15 @@ import { db } from "@/db/client";
 import { profiles } from "@/db/schema";
 import { findCurrentWorkspace } from "@/lib/workspace/current";
 import { getMemberRole, type MemberRole } from "@/lib/workspace/membership";
+import { currentActor } from "./actor";
 import { auth } from "./index";
 
 export async function requireUser() {
+  // Token-authenticated callers (MCP connector) act as the token's owner.
+  const actor = currentActor();
+  if (actor) {
+    return { id: actor.id, name: actor.name, email: actor.email, image: actor.image };
+  }
   const session = await auth();
   if (!session?.user?.id) redirect("/entrar");
   return session.user;

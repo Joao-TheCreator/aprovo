@@ -142,7 +142,7 @@ export function AppShell({
         {/* Mobile bottom nav: floating glass pill */}
         <nav
           aria-label="Principal"
-          className="glass border-outline shadow-sheet fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-3 gap-1 rounded-full border p-1.5 md:hidden"
+          className="glass border-outline shadow-sheet fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border p-1.5 md:hidden"
         >
           {navItems.map(({ label, href, icon: Icon }) => {
             const active = label === activeLabel;
